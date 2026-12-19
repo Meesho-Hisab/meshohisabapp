@@ -20,7 +20,11 @@ vercel --prod
 `ADMIN_PASSWORD` kam se kam 8 akshar ka ho. Yahi website ka login hai. Pehli baar website khulte hi admin MongoDB me save ho jata hai (password hash hokar).
 
 ## Operator
-Admin login karke Settings > **Operator login** me username aur password banayein. Operator isi website par login karega aur use sirf daily entry aur mahine ka hisab dikhega.
+Admin login karke Settings > **Operator login** me username aur password banayein. Operator (Himansu) `/himansu-login` par mobile se login karega aur use sirf daily entry aur mahine ka hisab dikhega. Operator save ki hui entry badal nahi sakta, sirf admin badal sakta hai.
+
+Profit = (orders − RTO − customer return) × ₹70, usme se customer return ₹175, rating ₹60 aur exchange ₹70 minus. Ye rate `lib/calc.js` ke `MARGIN` aur `CUT` me hain.
+
+Admin menu me **Mahina** kholkar total orders, RTO, customer return, rating aur chhute hue din dekh sakta hai.
 
 ## Apne computer par chalana
 `.env.example` ko `.env.local` naam se copy karke values bharein, phir `npm install` aur `npm run dev`.

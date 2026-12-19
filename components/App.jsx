@@ -4,11 +4,11 @@ import { diff } from '@/lib/calc';
 import { Ctx, Icon } from './ui';
 import Login from './Login';
 import Operator from './Operator';
-import { Daily, Dashboard, Maal, Payments, People, Settings } from './pages';
+import { Daily, Dashboard, Maal, Monthly, Payments, People, Settings } from './pages';
 import { Dialog } from './dialogs';
 
 const PAGES = {
-  dashboard: ['Dashboard', 'home', Dashboard], daily: ['Daily', 'day', Daily], maal: ['Maal', 'box', Maal],
+  dashboard: ['Dashboard', 'home', Dashboard], monthly: ['Mahina', 'month', Monthly], daily: ['Daily', 'day', Daily], maal: ['Maal', 'box', Maal],
   payments: ['Payment', 'pay', Payments], people: ['Persons', 'ppl', People], settings: ['Settings', 'set', Settings],
 };
 export async function api(path, method = 'GET', body) {
@@ -20,7 +20,8 @@ export async function api(path, method = 'GET', body) {
   return data;
 }
 
-export default function App() {
+// entry: /himansu-login wala page, jahan sirf roz ki entry aur mahine ka hisab hai
+export default function App({ entry = false }) {
   const [db, setDb] = useState(null), [phase, setPhase] = useState('load'), [fatal, setFatal] = useState('');
   const [page, setPage] = useState('dashboard'), [dlg, setDlg] = useState(null), [toast, setToast] = useState(null), [offline, setOffline] = useState(false);
   const [filters, setFilters] = useState({ dashboard: { k: 'today' }, daily: { k: 'all' }, maal: { k: 'all' }, payments: { k: 'all' } });
@@ -45,7 +46,7 @@ export default function App() {
     document.addEventListener('visibilitychange', f); addEventListener('online', f); addEventListener('offline', off);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', f); removeEventListener('online', f); removeEventListener('offline', off); };
   }, [phase, load]);
-  useEffect(() => { document.title = db ? `${db.role === 'admin' ? PAGES[page][0] : 'Daily entry'} | ${db.biz}` : 'Meesho Hisab'; }, [db, page]);
+  useEffect(() => { document.title = db ? `${!entry && db.role === 'admin' ? PAGES[page][0] : 'Daily entry'} | ${db.biz}` : 'Meesho Hisab'; }, [db, page, entry]);
   useEffect(() => {
     if (!toast) return;
     toastRef.current?.showPopover?.();
@@ -73,12 +74,12 @@ export default function App() {
   const pop = toast && <div key={toast.id} ref={toastRef} className="toast on" role="status" popover="manual"><span>{toast.msg}</span>{toast.undo && <button onClick={() => { setToast(null); toast.undo(); }}>Wapas laayein</button>}</div>;
   if (phase === 'load') return <div className="wait" role="status">Hisab khul raha hai...</div>;
   if (phase === 'error') return <div className="wait"><div><p className="err">{fatal}</p><button className="btn" style={{ marginTop: 14 }} onClick={() => { setPhase('load'); load(); }}>Dobara try karein</button></div></div>;
-  if (!db) return <><Login onDone={d => { location.hash = 'dashboard'; put(d); }} />{pop}</>;
+  if (!db) return <><Login entry={entry} onDone={d => { if (!entry) location.hash = 'dashboard'; put(d); }} />{pop}</>;
 
   const Page = PAGES[page][2];
   const ctx = { db, save, remove, say, put, signedOut, open: (type, props = {}) => setDlg({ type, props, id: Math.random() }), close: () => setDlg(null) };
   const sync = <span className={`sync ${offline ? 'off' : ''}`} role="status">{offline ? 'Internet nahi hai' : 'Online save hai'}</span>;
-  if (db.role !== 'admin') return <Ctx.Provider value={ctx}><Operator sync={sync} logout={logout} />{pop}</Ctx.Provider>;
+  if (entry || db.role !== 'admin') return <Ctx.Provider value={ctx}><Operator sync={sync} logout={logout} />{pop}</Ctx.Provider>;
   return <Ctx.Provider value={ctx}>
     <div className="app">
       <div className="mtop"><span className="brand"><span>{db.biz}</span>{sync}</span><button className="icon" aria-label="Logout" onClick={logout}><Icon n="out" /></button></div>

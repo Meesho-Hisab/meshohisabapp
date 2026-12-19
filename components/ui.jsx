@@ -7,6 +7,7 @@ export const useApp = () => useContext(Ctx);
 
 const PATHS = {
   home: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
+  month: 'M4 20h16M7 16v-5M12 16V5M17 16V9',
   box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9', pay: 'M7 4h11M7 9h11M7 4h4a5 5 0 010 10H7l8 7',
   ppl: 'M12.5 8a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 5a3.3 3.3 0 010 6.3M18 14.5c2 .8 3.2 2.6 3.5 5.5',
   set: 'M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 11-4 0 2 2 0 014 0M11 17a2 2 0 11-4 0 2 2 0 014 0',

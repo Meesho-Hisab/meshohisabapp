@@ -1,10 +1,10 @@
 'use client';
 import { useRef, useState } from 'react';
-import { account, dayTotals, backup, exportCsv, inr, itemText, newest, nice, num, pcs, person, product, range, short, sum, today, value, within } from '@/lib/calc';
+import { account, addDays, cut, dayTotals, net, backup, exportCsv, inr, itemText, newest, nice, num, pcs, person, product, range, shiftMonth, short, sum, today, value, within } from '@/lib/calc';
 import { cleanBackup } from '@/lib/clean';
 import { api } from './App';
 import Chart, { SERIES } from './Chart';
-import { MonthTable } from './Operator';
+import { MonthCalendar, MonthDays, MonthTable, MonthTotals } from './Month';
 import { Btn, Due, EditDel, Empty, Filter, Head, Password, useApp } from './ui';
 
 const Stat = ({ k, v, s, c }) => <div className="stat"><div className="k">{c && <i className="sw" style={{ background: c }} />}{k}</div><div className="v num">{v}</div>{s && <div className="s">{s}</div>}</div>;
@@ -52,16 +52,33 @@ export function Dashboard({ filter, setFilter }) {
 
 export function Daily({ filter, setFilter }) {
   const { db, open } = useApp(), a = within(db.daily, range(filter)).sort(newest);
-  const cells = (x, W = 'span') => [['Orders', x.orders], ['Customer return', x.cust], ['RTO return', x.rto], ['Total return', x.cust + x.rto], ['Exchange', x.exch], ['Rating', x.rating]].map(([l, n]) => <td key={l} className="r num" data-l={l}><W>{num(n)}</W></td>);
+  const cells = (x, W = 'span') => [['Orders', x.orders], ['Customer return', x.cust], ['RTO return', x.rto], ['Total return', x.cust + x.rto], ['Exchange', x.exch], ['Rating', x.rating]].map(([l, n]) => <td key={l} className="r num" data-l={l}><W>{num(n)}</W></td>).concat(<td key="cut" className="r num" data-l="Minus"><W>{inr(cut(x))}</W></td>, <td key="net" className="r num" data-l="Profit"><b>{inr(net(x))}</b></td>);
   const tot = dayTotals(a);
   return <>
     <Head title="Daily hisab" sub="Roz ke orders, returns, exchange aur rating"><Btn primary icon="plus" onClick={() => open('daily')}>Daily hisab</Btn><Csv list="daily" rows={a} /></Head>
     <Filter value={filter} onChange={setFilter} />
-    <section className="panel">{a.length ? <table className="stack"><thead><tr><th>Date</th><th className="r">Orders</th><th className="r">Customer return</th><th className="r">RTO return</th><th className="r">Total return</th><th className="r">Exchange</th><th className="r">Rating</th><th /></tr></thead><tbody>
+    <section className="panel">{a.length ? <table className="stack"><thead><tr><th>Date</th><th className="r">Orders</th><th className="r">Customer return</th><th className="r">RTO return</th><th className="r">Total return</th><th className="r">Exchange</th><th className="r">Rating</th><th className="r">Minus</th><th className="r">Profit</th><th /></tr></thead><tbody>
       {a.map(x => <tr key={x.id}><td data-l="Date"><div><b>{nice(x.date)}</b>{x.by && <span className="sub">{x.by} ne bhara</span>}{x.note && <span className="sub">{x.note}</span>}</div></td>{cells(x)}<td className="act"><EditDel type="daily" rec={x} what={`${nice(x.date)} ka hisab`} /></td></tr>)}
       <tr><td data-l="Total"><b>{a.length} din</b></td>{cells(tot, 'b')}<td /></tr>
     </tbody></table> : <Empty action="Aaj ka hisab bharein" onClick={() => open('daily')}>Yahan abhi koi hisab nahi hai.</Empty>}</section>
-    <MonthTable />
+  </>;
+}
+
+// Admin yahan sirf check karta hai, entry operator bharta hai
+export function Monthly() {
+  const { db } = useApp(), [month, setMonth] = useState(today().slice(0, 7));
+  const rows = db.daily.filter(x => x.date.startsWith(month)).sort(newest);
+  const end = addDays(shiftMonth(month, 1) + '-01', -1), to = end > today() ? today() : end;
+  return <>
+    <Head title="Mahine ka hisab" sub="Total orders, RTO, customer return aur rating"><Csv list="daily" rows={rows} /></Head>
+    <MonthTotals month={month} setMonth={setMonth} />
+    <div className="grid2 even">
+      <MonthCalendar month={month} />
+      <section className="panel"><div className="ph"><h2>Orders aur returns</h2><div className="legend">{SERIES.map(([s, l, col]) => <span key={s}><i className="sw" style={{ background: col }} />{l}</span>)}</div></div>
+        {rows.length ? <Chart filter={{ k: 'custom', from: month + '-01', to }} /> : <Empty>Is mahine ki koi entry nahi hai.</Empty>}</section>
+    </div>
+    <MonthDays month={month} />
+    <MonthTable onPick={m => { setMonth(m); scrollTo(0, 0); }} />
   </>;
 }
 
@@ -143,7 +160,7 @@ export function Settings() {
   };
   return <><Head title="Settings" sub="Account aur backup" /><div className="set">
     <section className="panel"><div className="ph"><h2>Operator login</h2>{db.operator ? <span className="tag ok">Chalu hai: {db.operator}</span> : <span className="tag due">Abhi nahi bana</span>}</div><form className="pb" noValidate onSubmit={operator} autoComplete="off">
-      <p>Operator isi website par apne username se login karega. Wo sirf daily entry aur mahine ka hisab dekhega. Maal, payment, persons aur settings use nahi dikhenge.</p>
+      <p>Himansu is website ke /himansu-login page par apne username se login karega. Wo sirf daily entry aur mahine ka hisab dekhega. Save ki hui entry wo badal nahi sakta, sirf aap Daily page se badal sakte hain. Maal, payment, persons aur settings use nahi dikhenge.</p>
       <div><label htmlFor="opuser">Operator ka username</label><input key={db.operator} id="opuser" name="opuser" maxLength={40} autoComplete="off" autoCapitalize="none" defaultValue={db.operator} /></div>
       <Password id="oppw" label={db.operator ? 'Operator ka naya password' : 'Operator ka password'} ac="new-password" />
       <p className="err" role="alert">{opErr}</p>
