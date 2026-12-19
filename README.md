@@ -17,7 +17,7 @@ vercel env add ADMIN_USERNAME production
 vercel env add ADMIN_PASSWORD production
 vercel --prod
 ```
-`ADMIN_PASSWORD` kam se kam 8 akshar ka ho. Yahi website ka login hai.
+`ADMIN_PASSWORD` kam se kam 8 akshar ka ho. Yahi website ka login hai. Pehli baar website khulte hi admin MongoDB me save ho jata hai (password hash hokar).
 
 ## Operator
 Admin login karke Settings > **Operator login** me username aur password banayein. Operator isi website par login karega aur use sirf daily entry aur mahine ka hisab dikhega.
@@ -26,7 +26,7 @@ Admin login karke Settings > **Operator login** me username aur password banayei
 `.env.example` ko `.env.local` naam se copy karke values bharein, phir `npm install` aur `npm run dev`.
 
 ## Password bhool gaye?
-Vercel me `ADMIN_PASSWORD` badal kar dobara deploy karein. Naya password chalne lagega, hisab waisa hi rahega.
+Vercel me `ADMIN_PASSWORD` badal kar dobara deploy karein. MongoDB me naya password save ho jayega, hisab waisa hi rahega.
 
 ## Purane HTML page ka data
 `index.html` wala purana page khol kar Settings > Backup download karein, phir website me Settings > Backup wapas lagayein.
