@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+hisab-backup-*.json
+*.csv
+*.log
+.DS_Store
